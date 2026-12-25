@@ -8,6 +8,7 @@ const WEDDING_CONFIG = {
   weddingDateISO: "2027-02-21T07:00:00+07:00",
   venueName: "គេហដ្ឋានខាងកូនស្រី (ភូមិទ្រាស)",
   venueAddress: "ភូមិទ្រាស ឃុំគោកកឋិន ស្រុកថ្មពួក ខេត្តបន្ទាយមានជ័យ",
+  venueMapUrl: "https://maps.app.goo.gl/6HWMseJkEMNW3Mqw7",
   calendarSummary: "ពិធីមង្គលអាពាហ៍ពិពាហ៍ — សំបួន រដ្ឋា & ខាវ សុីណា",
   calendarStartUTC: "20270221T100000Z", // 17:00 ICT (UTC+7)
   calendarEndUTC: "20270221T140000Z",   // 21:00 ICT (UTC+7)
@@ -270,7 +271,8 @@ document.addEventListener("DOMContentLoaded", () => {
       `DTEND:${WEDDING_CONFIG.calendarEndUTC}`,
       `SUMMARY:${WEDDING_CONFIG.calendarSummary}`,
       `LOCATION:${WEDDING_CONFIG.venueName}, ${WEDDING_CONFIG.venueAddress}`,
-      "DESCRIPTION:សូមគោរពអញ្ជើញចូលរួមពិធីមង្គលអាពាហ៍ពិពាហ៍",
+      `URL:${WEDDING_CONFIG.venueMapUrl}`,
+      `DESCRIPTION:សូមគោរពអញ្ជើញចូលរួមពិធីមង្គលអាពាហ៍ពិពាហ៍ — ទីតាំង៖ ${WEDDING_CONFIG.venueMapUrl}`,
       "END:VEVENT",
       "END:VCALENDAR",
     ].join("\r\n");
