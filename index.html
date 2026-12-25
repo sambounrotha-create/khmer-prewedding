@@ -745,6 +745,27 @@
     </div>
   </div>
 
+  <!-- Floating YouTube Music Mini-Player -->
+  <aside id="yt-music-widget" class="yt-widget is-hidden" aria-label="តន្ត្រីអាពាហ៍ពិពាហ៍">
+    <div class="yt-widget-bar">
+      <button id="yt-play-btn" class="yt-ctrl-btn" type="button" aria-label="ចាក់ ឬ ផ្អាកបទភ្លេង">
+        <span class="yt-disc" aria-hidden="true">♪</span>
+      </button>
+      <div class="yt-meta">
+        <strong class="yt-title">ម្ចាស់បេះដូង</strong>
+        <span class="yt-artist">នី រតនា • YouTube</span>
+      </div>
+      <a class="yt-ext-link" href="https://youtu.be/aFAhupat2AA" target="_blank" rel="noopener noreferrer" title="បើកលើ YouTube" aria-label="បើកលើ YouTube">↗</a>
+      <button id="yt-collapse-btn" class="yt-collapse-btn" type="button" aria-label="បង្រួម ឬ ពង្រីកវីដេអូ" title="បង្រួម/ពង្រីក">▾</button>
+    </div>
+    <div class="yt-frame-wrap" id="yt-frame-wrap">
+      <div id="yt-player"></div>
+    </div>
+    <p id="yt-fallback-note" class="yt-fallback-note" hidden>
+      បើសំឡេងមិនឮទេ សូមចុចលើវីដេអូខាងលើ ឬ <a href="https://youtu.be/aFAhupat2AA" target="_blank" rel="noopener noreferrer">បើកស្តាប់លើ YouTube</a>។
+    </p>
+  </aside>
+
   <!-- Toast Notification -->
   <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 

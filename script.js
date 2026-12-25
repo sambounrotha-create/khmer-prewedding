@@ -9,6 +9,9 @@ const WEDDING_CONFIG = {
   venueName: "គេហដ្ឋានខាងកូនស្រី (ភូមិទ្រាស)",
   venueAddress: "ភូមិទ្រាស ឃុំគោកកឋិន ស្រុកថ្មពួក ខេត្តបន្ទាយមានជ័យ",
   venueMapUrl: "https://maps.app.goo.gl/6HWMseJkEMNW3Mqw7",
+  youtubeVideoId: "aFAhupat2AA",
+  songTitle: "ម្ចាស់បេះដូង",
+  songArtist: "នី រតនា",
   calendarSummary: "ពិធីមង្គលអាពាហ៍ពិពាហ៍ — សំបួន រដ្ឋា & ខាវ សុីណា",
   calendarStartUTC: "20270221T100000Z", // 17:00 ICT (UTC+7)
   calendarEndUTC: "20270221T140000Z",   // 21:00 ICT (UTC+7)
@@ -57,94 +60,178 @@ function escapeHTML(str) {
 }
 
 // ==========================================================
-// Soft Synthesized Khmer Pentatonic Ambient Chime (Zero MP3)
+// YouTube Wedding Song Player (aFAhupat2AA — ម្ចាស់បេះដូង)
+// Uses YouTube IFrame API + visible compact mini-player for
+// reliable playback on desktop, iOS, Android, and WebViews.
 // ==========================================================
-class KhmerAmbientMusic {
-  constructor() {
-    this.ctx = null;
-    this.timer = null;
+class YouTubeWeddingPlayer {
+  constructor(videoId, { widget, musicBtn, playBtn, collapseBtn, fallbackNote, onToast }) {
+    this.videoId = videoId;
+    this.widget = widget;
+    this.musicBtn = musicBtn;
+    this.playBtn = playBtn;
+    this.collapseBtn = collapseBtn;
+    this.fallbackNote = fallbackNote;
+    this.onToast = onToast;
+
+    this.player = null;
+    this.isReady = false;
     this.isPlaying = false;
-    this.step = 0;
-    // Gentle traditional Khmer pentatonic scale (D, E, G, A, B, D5, E5)
-    this.melody = [
-      293.66, 329.63, 392.0, 440.0, 392.0, 329.63,
-      440.0, 493.88, 587.33, 493.88, 440.0, 392.0,
-      329.63, 392.0, 440.0, 293.66,
-    ];
+    this.wantPlay = false;
+    this.apiLoaded = false;
+
+    this.playBtn?.addEventListener("click", () => this.toggle());
+    this.collapseBtn?.addEventListener("click", () => {
+      this.widget?.classList.toggle("collapsed");
+    });
   }
 
-  playNote(freq, duration = 1.6) {
-    if (!this.ctx) return;
-    const now = this.ctx.currentTime;
-    const osc = this.ctx.createOscillator();
-    const harmonic = this.ctx.createOscillator();
-    const gain = this.ctx.createGain();
-
-    osc.type = "triangle";
-    osc.frequency.setValueAtTime(freq, now);
-
-    harmonic.type = "sine";
-    harmonic.frequency.setValueAtTime(freq * 2, now);
-
-    const hGain = this.ctx.createGain();
-    hGain.gain.setValueAtTime(0.06, now);
-
-    gain.gain.setValueAtTime(0.0001, now);
-    gain.gain.exponentialRampToValueAtTime(0.09, now + 0.04);
-    gain.gain.exponentialRampToValueAtTime(0.0001, now + duration);
-
-    osc.connect(gain);
-    harmonic.connect(hGain);
-    hGain.connect(gain);
-    gain.connect(this.ctx.destination);
-
-    osc.start(now);
-    harmonic.start(now);
-    osc.stop(now + duration + 0.05);
-    harmonic.stop(now + duration + 0.05);
+  syncUI(playing) {
+    this.isPlaying = playing;
+    this.musicBtn?.classList.toggle("playing", playing);
+    this.widget?.classList.toggle("playing", playing);
   }
 
-  start() {
-    if (this.isPlaying) return;
-    const AudioCtx = window.AudioContext || window.webkitAudioContext;
-    if (!AudioCtx) return;
-    if (!this.ctx) this.ctx = new AudioCtx();
-    if (this.ctx.state === "suspended") this.ctx.resume();
+  showFallback(show) {
+    if (this.fallbackNote) this.fallbackNote.hidden = !show;
+  }
 
-    this.isPlaying = true;
-    const playStep = () => {
-      if (!this.isPlaying) return;
-      const freq = this.melody[this.step % this.melody.length];
-      this.playNote(freq, 2.0);
-      if (this.step % 4 === 0) {
-        this.playNote(freq / 2, 2.6);
-      }
-      this.step += 1;
-      this.timer = window.setTimeout(playStep, 1150);
+  ensureAPI() {
+    if (this.apiLoaded) return;
+    this.apiLoaded = true;
+
+    const createPlayer = () => {
+      if (this.player || !document.getElementById("yt-player")) return;
+      this.player = new window.YT.Player("yt-player", {
+        videoId: this.videoId,
+        playerVars: {
+          autoplay: this.wantPlay ? 1 : 0,
+          controls: 1,
+          loop: 1,
+          playlist: this.videoId,
+          playsinline: 1,
+          rel: 0,
+          modestbranding: 1,
+          enablejsapi: 1,
+          origin: window.location.origin,
+        },
+        events: {
+          onReady: () => {
+            this.isReady = true;
+            if (this.wantPlay) {
+              try {
+                this.player.unMute();
+                this.player.setVolume(85);
+                this.player.playVideo();
+              } catch {
+                this.showFallback(true);
+              }
+            }
+          },
+          onStateChange: (event) => {
+            const state = event.data;
+            if (state === window.YT.PlayerState.PLAYING) {
+              this.syncUI(true);
+              this.showFallback(false);
+            } else if (
+              state === window.YT.PlayerState.PAUSED ||
+              state === window.YT.PlayerState.ENDED
+            ) {
+              this.syncUI(false);
+            }
+          },
+          onError: () => {
+            this.syncUI(false);
+            this.showFallback(true);
+            this.onToast?.("សូមចុចបើកស្តាប់បទនេះលើ YouTube");
+          },
+        },
+      });
     };
-    playStep();
+
+    if (window.YT && typeof window.YT.Player === "function") {
+      createPlayer();
+      return;
+    }
+
+    const prevCallback = window.onYouTubeIframeAPIReady;
+    window.onYouTubeIframeAPIReady = () => {
+      if (typeof prevCallback === "function") prevCallback();
+      createPlayer();
+    };
+
+    const tag = document.createElement("script");
+    tag.src = "https://www.youtube.com/iframe_api";
+    tag.async = true;
+    tag.onerror = () => {
+      this.showFallback(true);
+      this.mountPlainIframe();
+    };
+    document.head.appendChild(tag);
+
+    // Fallback if IFrame API is slow or blocked (e.g. sandbox/offline)
+    window.setTimeout(() => {
+      if (!this.player && this.wantPlay) {
+        this.mountPlainIframe();
+      }
+    }, 3500);
   }
 
-  stop() {
-    this.isPlaying = false;
-    if (this.timer) {
-      window.clearTimeout(this.timer);
-      this.timer = null;
+  mountPlainIframe() {
+    const host = document.getElementById("yt-player");
+    if (!host || host.tagName === "IFRAME") return;
+    const iframe = document.createElement("iframe");
+    iframe.id = "yt-player";
+    iframe.src = `https://www.youtube.com/embed/${this.videoId}?autoplay=1&loop=1&playlist=${this.videoId}&playsinline=1&rel=0&modestbranding=1`;
+    iframe.title = `${WEDDING_CONFIG.songTitle} — ${WEDDING_CONFIG.songArtist}`;
+    iframe.allow = "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+    iframe.allowFullscreen = true;
+    iframe.referrerPolicy = "strict-origin-when-cross-origin";
+    host.replaceWith(iframe);
+    this.showFallback(true);
+  }
+
+  play() {
+    this.wantPlay = true;
+    this.widget?.classList.remove("is-hidden");
+    this.ensureAPI();
+
+    if (this.isReady && this.player) {
+      try {
+        this.player.unMute();
+        this.player.playVideo();
+        this.syncUI(true);
+      } catch {
+        this.showFallback(true);
+      }
+    } else {
+      this.syncUI(true);
     }
+  }
+
+  pause() {
+    this.wantPlay = false;
+    if (this.isReady && this.player && typeof this.player.pauseVideo === "function") {
+      try {
+        this.player.pauseVideo();
+      } catch {
+        // Ignore cross-origin errors
+      }
+    }
+    this.syncUI(false);
   }
 
   toggle() {
     if (this.isPlaying) {
-      this.stop();
+      this.pause();
       return false;
     }
-    this.start();
+    this.play();
     return true;
   }
 }
 
 document.addEventListener("DOMContentLoaded", () => {
-  const music = new KhmerAmbientMusic();
   const musicBtn = document.getElementById("music-toggle");
   const cover = document.getElementById("invitation-cover");
   const openBtn = document.getElementById("open-invitation-btn");
@@ -159,8 +246,17 @@ document.addEventListener("DOMContentLoaded", () => {
     if (toastTimer) window.clearTimeout(toastTimer);
     toastTimer = window.setTimeout(() => {
       toastEl.hidden = true;
-    }, 2800);
+    }, 3000);
   }
+
+  const music = new YouTubeWeddingPlayer(WEDDING_CONFIG.youtubeVideoId, {
+    widget: document.getElementById("yt-music-widget"),
+    musicBtn,
+    playBtn: document.getElementById("yt-play-btn"),
+    collapseBtn: document.getElementById("yt-collapse-btn"),
+    fallbackNote: document.getElementById("yt-fallback-note"),
+    onToast: showToast,
+  });
 
   // Personalize guest name from URL param (?guest=ឈ្មោះភ្ញៀវ)
   const params = new URLSearchParams(window.location.search);
@@ -170,26 +266,28 @@ document.addEventListener("DOMContentLoaded", () => {
     if (guestDisplay) guestDisplay.textContent = guestParam.trim();
   }
 
-  // 1. Opening Invitation Cover
+  // 1. Opening Invitation Cover (starts YouTube song on user tap)
   if (openBtn && cover) {
     openBtn.addEventListener("click", () => {
       cover.classList.add("is-hidden");
       document.body.classList.remove("cover-open");
-      if (music.toggle()) {
-        musicBtn?.classList.add("playing");
-      }
+      music.play();
+      showToast(`កំពុងចាក់បទ «${WEDDING_CONFIG.songTitle}»`);
       window.setTimeout(() => {
         cover.style.display = "none";
       }, 750);
     });
   }
 
-  // Music toggle
+  // Music toggle in header
   if (musicBtn) {
     musicBtn.addEventListener("click", () => {
       const playing = music.toggle();
-      musicBtn.classList.toggle("playing", playing);
-      showToast(playing ? "កំពុងចាក់តន្ត្រីប្រពៃណីខ្មែរ" : "បានបិទតន្ត្រី");
+      showToast(
+        playing
+          ? `កំពុងចាក់បទ «${WEDDING_CONFIG.songTitle}»`
+          : "បានផ្អាកបទភ្លេង"
+      );
     });
   }
 

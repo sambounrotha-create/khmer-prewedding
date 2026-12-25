@@ -1951,3 +1951,163 @@ textarea {
   opacity: 1;
   transform: translateY(0);
 }
+
+/* ==========================================================
+   Floating YouTube Wedding Song Mini-Player
+   ========================================================== */
+.yt-widget {
+  position: fixed;
+  right: 12px;
+  bottom: calc(var(--bottom-nav-h) + 12px);
+  width: min(264px, calc(100vw - 24px));
+  z-index: 260;
+  border-radius: var(--radius-md);
+  background: rgba(58, 13, 21, 0.96);
+  border: 1px solid rgba(227, 196, 116, 0.58);
+  box-shadow: 0 14px 36px rgba(24, 7, 10, 0.36);
+  color: var(--ink-light);
+  overflow: hidden;
+  backdrop-filter: blur(10px);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+}
+
+.yt-widget.is-hidden {
+  opacity: 0;
+  transform: translateY(16px);
+  pointer-events: none;
+}
+
+@media (min-width: 960px) {
+  .yt-widget {
+    right: 22px;
+    bottom: 22px;
+    width: 268px;
+  }
+}
+
+.yt-widget-bar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 10px;
+}
+
+.yt-ctrl-btn {
+  width: 34px;
+  height: 34px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(227, 196, 116, 0.65);
+  background: linear-gradient(135deg, #d8b55d 0%, #b78b2a 100%);
+  color: #26140f;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+.yt-disc {
+  display: inline-block;
+  line-height: 1;
+}
+
+.yt-widget.playing .yt-disc {
+  animation: discSpin 4s linear infinite;
+}
+
+@keyframes discSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.yt-meta {
+  min-width: 0;
+  flex: 1;
+  line-height: 1.35;
+}
+
+.yt-title {
+  display: block;
+  font-size: 0.84rem;
+  font-weight: 600;
+  color: #fff6e6;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.yt-artist {
+  display: block;
+  font-size: 0.72rem;
+  color: var(--gold-bright);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.yt-ext-link,
+.yt-collapse-btn {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(227, 196, 116, 0.35);
+  background: rgba(255, 255, 255, 0.06);
+  color: var(--ink-light);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  font-size: 0.86rem;
+  transition: background-color 0.2s ease, transform 0.2s ease;
+}
+
+.yt-ext-link:hover,
+.yt-collapse-btn:hover {
+  background: rgba(227, 196, 116, 0.22);
+}
+
+.yt-widget.collapsed .yt-collapse-btn {
+  transform: rotate(180deg);
+}
+
+.yt-frame-wrap {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  background: #14080a;
+  overflow: hidden;
+  transition: height 0.28s ease, opacity 0.28s ease;
+}
+
+.yt-frame-wrap iframe {
+  width: 100%;
+  height: 100%;
+  border: 0;
+  display: block;
+}
+
+/* Keep iframe alive (not display:none) when minimized so audio keeps playing on mobile */
+.yt-widget.collapsed .yt-frame-wrap {
+  height: 1px;
+  aspect-ratio: auto;
+  opacity: 0.01;
+  pointer-events: none;
+}
+
+.yt-fallback-note {
+  margin: 0;
+  padding: 6px 10px 8px;
+  font-size: 0.72rem;
+  line-height: 1.5;
+  color: rgba(255, 246, 230, 0.9);
+  background: rgba(33, 9, 13, 0.95);
+  border-top: 1px solid rgba(227, 196, 116, 0.2);
+}
+
+.yt-fallback-note a {
+  color: var(--gold-bright);
+  text-decoration: underline;
+}
+
