@@ -4,11 +4,11 @@
    ========================================================== */
 
 const WEDDING_CONFIG = {
-  coupleTitle: "វិបុល ដារ៉ា & ចាន់ សុខា",
+  coupleTitle: "សំបួន រដ្ឋា & ខាវ សុីណា",
   weddingDateISO: "2027-02-21T07:00:00+07:00",
-  venueName: "សណ្ឋាគារ សុខា ភ្នំពេញ (Grand Ballroom)",
-  venueAddress: "វិថីកែវចិន្តា សង្កាត់ជ្រោយចង្វារ ខណ្ឌជ្រោយចង្វារ រាជធានីភ្នំពេញ",
-  calendarSummary: "ពិធីមង្គលអាពាហ៍ពិពាហ៍ — វិបុល ដារ៉ា & ចាន់ សុខា",
+  venueName: "គេហដ្ឋានខាងកូនស្រី (ភូមិទ្រាស)",
+  venueAddress: "ភូមិទ្រាស ឃុំគោកកឋិន ស្រុកថ្មពួក ខេត្តបន្ទាយមានជ័យ",
+  calendarSummary: "ពិធីមង្គលអាពាហ៍ពិពាហ៍ — សំបួន រដ្ឋា & ខាវ សុីណា",
   calendarStartUTC: "20270221T100000Z", // 17:00 ICT (UTC+7)
   calendarEndUTC: "20270221T140000Z",   // 21:00 ICT (UTC+7)
   storageKey: "khmer_prewedding_wishes_v1",
@@ -279,7 +279,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    a.download = "dara-sokha-wedding.ics";
+    a.download = "rotha-sina-wedding.ics";
     document.body.appendChild(a);
     a.click();
     a.remove();
